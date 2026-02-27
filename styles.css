@@ -43,6 +43,34 @@ body {
     color: white;
 }
 
+/* like button style */
+.like-section {
+    margin-top: 10px;
+}
+.like-section button {
+    background: #ffd700;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: transform 0.2s;
+}
+.like-section button:hover {
+    transform: scale(1.1);
+}
+.like-section span {
+    margin-left: 8px;
+    font-weight: bold;
+}
+
+.site-name {
+    font-size: 1.2em;
+    font-weight: 600;
+    color: #ffeb3b;
+    margin-top: 5px;
+}
+
 header {
     background: linear-gradient(135deg, #1a472a 0%, #2d5a3d 100%);
     color: white;

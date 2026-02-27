@@ -7,6 +7,15 @@
     <meta name="description" content="موقع تعليمي عن شهر رمضان: فوائده، أحكامه، ونصائح للصيام. دعم للغات العربية، الإنجليزية والإندونيسية.">
     <meta name="keywords" content="رمضان, صيام, أحكام, فوائد, اسلام, موقع رمضان">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='0.9em' font-size='90'%3E%F0%9F%8C%99%3C/text%3E%3C/svg%3E" type="image/svg+xml">
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Z9J1VLQVDT"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-Z9J1VLQVDT');
+    </script>
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -17,7 +26,12 @@
             <button data-lang="id">Bahasa</button>
         </div>
         <h1 id="headerTitle">🌙 رمضان 🌙</h1>
+        <p id="siteName" class="site-name">موقع رمضان</p>
         <p id="headerSubtitle">شهر البركة والرحمة والمغفرة</p>
+        <div class="like-section">
+            <button id="likeBtn">👍 أعجبني</button>
+            <span id="likeCount">0</span>
+        </div>
     </header>
     
     <nav>
@@ -113,41 +127,16 @@
         <section id="schedule" class="section">
             <h2 id="scheduleHeading">📅 جدول أوقات الإفطار والسحور</h2>
             <p id="locationInfo">استخراج الموقع الجغرافي...</p>
-            <p>أوقات الإفطار والسحور (مثال توضيحي للقاهرة):</p>
-            <table class="schedule-table">
+            <p id="dailyInfo">تحميل أوقات الصلوات بشكل يومي...</p>
+            <table class="schedule-table" id="timingsTable">
                 <thead>
                     <tr>
-                        <th>اليوم</th>
-                        <th>وقت السحور</th>
-                        <th>وقت الإفطار</th>
+                        <th>الصلاة</th>
+                        <th>الوقت</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr>
-                        <td>اليوم الأول</td>
-                        <td>04:30</td>
-                        <td>18:45</td>
-                    </tr>
-                    <tr>
-                        <td>اليوم الثاني</td>
-                        <td>04:28</td>
-                        <td>18:46</td>
-                    </tr>
-                    <tr>
-                        <td>اليوم الثالث</td>
-                        <td>04:26</td>
-                        <td>18:47</td>
-                    </tr>
-                    <tr>
-                        <td>اليوم الرابع</td>
-                        <td>04:24</td>
-                        <td>18:48</td>
-                    </tr>
-                    <tr>
-                        <td>اليوم الخامس</td>
-                        <td>04:22</td>
-                        <td>18:49</td>
-                    </tr>
+                    <!-- will be populated by script -->
                 </tbody>
             </table>
         </section>
@@ -212,6 +201,32 @@
             </div>
         </section>
         
+        <section id="news" class="section">
+            <h2 id="newsHeading">📰 أخبار حسب الموقع</h2>
+            <p id="newsInfo">تحميل الأخبار...</p>
+            <ul id="newsList"></ul>
+        </section>
+
+        <section id="hadithDay" class="section">
+            <h2>📖 حديث اليوم</h2>
+            <p id="hadithText">...جاري التحميل</p>
+        </section>
+
+        <section id="imageDay" class="section">
+            <h2>🖼️ صورة اليوم</h2>
+            <img id="dayImage" src="" alt="صورة اليوم" style="width:100%;border-radius:8px;">
+        </section>
+
+        <section id="quote" class="section">
+            <h2>💬 اقتباس اليوم</h2>
+            <p id="quoteText">...جاري التحميل</p>
+        </section>
+
+        <section id="history" class="section">
+            <h2>📜 حدث تاريخي في مثل هذا اليوم</h2>
+            <p id="historyText">...جاري التحميل</p>
+        </section>
+
         <section id="contact" class="section">
             <h2 id="contactHeading">📧 اتصل بنا</h2>
             <form class="contact-form">
@@ -378,6 +393,190 @@
             const info = document.getElementById('locationInfo');
             if (info) info.textContent = 'المتصفح لا يدعم تحديد الموقع.';
         }
+
+        // like button functionality
+        const likeBtn = document.getElementById('likeBtn');
+        const likeCountEl = document.getElementById('likeCount');
+        let likes = localStorage.getItem('ramadanLikes');
+        likes = likes ? parseInt(likes, 10) : 0;
+        likeCountEl.textContent = likes;
+
+        likeBtn.addEventListener('click', () => {
+            likes += 1;
+            localStorage.setItem('ramadanLikes', likes);
+            likeCountEl.textContent = likes;
+        });
+
+        // fetch daily prayer times using public API
+        function populateTimings(lat, lon) {
+            const now = new Date();
+            const timestamp = Math.floor(now.getTime() / 1000);
+            const endpoint = `https://api.aladhan.com/v1/timings/${timestamp}?latitude=${lat}&longitude=${lon}&method=2`;
+            fetch(endpoint)
+                .then(r => r.json())
+                .then(data => {
+                    if (data && data.data && data.data.timings) {
+                        const times = data.data.timings;
+                        const tbody = document.querySelector('#timingsTable tbody');
+                        tbody.innerHTML = '';
+                        ['Fajr','Dhuhr','Asr','Maghrib','Isha'].forEach(prayer => {
+                            const tr = document.createElement('tr');
+                            const td1 = document.createElement('td');
+                            td1.textContent = prayer;
+                            const td2 = document.createElement('td');
+                            td2.textContent = times[prayer];
+                            tr.appendChild(td1);
+                            tr.appendChild(td2);
+                            tbody.appendChild(tr);
+                        });
+                        const info = document.getElementById('dailyInfo');
+                        if (info) info.textContent = `آخر تحديث: ${now.toLocaleDateString()}`;
+                    }
+                })
+                .catch(err => {
+                    const info = document.getElementById('dailyInfo');
+                    if (info) info.textContent = 'خطأ في جلب الأوقات.';
+                });
+        }
+
+        // call populateTimings when location available
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                pos => {
+                    updateLocationInfo(pos.coords.latitude, pos.coords.longitude);
+                    populateTimings(pos.coords.latitude, pos.coords.longitude);
+                    fetchLocalNews(pos.coords.latitude, pos.coords.longitude);
+                },
+                err => {
+                    const info = document.getElementById('locationInfo');
+                    if (info) info.textContent = 'تعذر الحصول على الموقع.';
+                }
+            );
+        }
+
+        // fetch local news based on coordinates (using GeoNames country lookup and NewsAPI)
+        function fetchLocalNews(lat, lon) {
+            const newsInfo = document.getElementById('newsInfo');
+            const newsList = document.getElementById('newsList');
+            // check cache (store by country code)
+            const cacheKey = 'cachedNews';
+            const cache = JSON.parse(localStorage.getItem(cacheKey) || '{}');
+            const now = Date.now();
+            const maxAge = 1000 * 60 * 60; // 1 hour
+
+            function renderArticles(articles) {
+                newsList.innerHTML = '';
+                articles.slice(0,5).forEach(article => {
+                    const li = document.createElement('li');
+                    const a = document.createElement('a');
+                    a.href = article.url;
+                    a.textContent = article.title;
+                    a.target = '_blank';
+                    li.appendChild(a);
+                    newsList.appendChild(li);
+                });
+                if (newsInfo) newsInfo.textContent = '';
+            }
+
+            // if we have cache and it's fresh, use it
+            if (cache.data && cache.timestamp && (now - cache.timestamp < maxAge)) {
+                renderArticles(cache.data);
+                return;
+            }
+
+            // not cached or expired - fetch new
+            const geoUrl = `http://api.geonames.org/countryCodeJSON?lat=${lat}&lng=${lon}&username=demo`;
+            fetch(geoUrl)
+                .then(r => r.json())
+                .then(loc => {
+                    const country = loc.countryCode || 'US';
+                    const apiKey = 'YOUR_NEWSAPI_KEY';
+                    const newsUrl = `https://newsapi.org/v2/top-headlines?country=${country.toLowerCase()}&apiKey=${apiKey}`;
+                    return fetch(newsUrl);
+                })
+                .then(r => r.json())
+                .then(data => {
+                    if (data.articles) {
+                        renderArticles(data.articles);
+                        // cache results
+                        localStorage.setItem(cacheKey, JSON.stringify({
+                            data: data.articles,
+                            timestamp: now
+                        }));
+                    }
+                })
+                .catch(err => {
+                    if (newsInfo) newsInfo.textContent = 'تعذر جلب الأخبار.';
+                });
+        }
+
+        // quote of the day - using external API fallback to static list
+        function loadQuote() {
+            fetch('https://api.quotable.io/random?tags=inspirational')
+                .then(r => r.json())
+                .then(data => {
+                    const el = document.getElementById('quoteText');
+                    if (el) el.textContent = data.content + ' — ' + data.author;
+                })
+                .catch(() => {
+                    const quotes = [
+                        "العقل زينة، والقتل سكينة.",
+                        "أحب الناس إلى الله أنفعهم للناس.",
+                        "قلوب الناس مغطاة بطبقة من الغفلة فمن فتحت له هذه الطبقة فقد هدى.",
+                        "من لا يدع قول الزور والعمل به فهو أزيغ الناس.",
+                        "الحياء شعبة من الإيمان."
+                    ];
+                    const idx = new Date().getDate() % quotes.length;
+                    const el = document.getElementById('quoteText');
+                    if (el) el.textContent = quotes[idx];
+                });
+        }
+
+        // hadith of the day - static list
+        function loadHadith() {
+            const hadiths = [
+                "من صام رمضان إيماناً واحتساباً غفر له ما تقدم من ذنبه",
+                "الصيام جنة فإذا كان يوم أحدكم فلا يرفث ولا يصخب",
+                "كل عمل ابن آدم يضاعف، الحسنة بعشر أمثالها إلى سبعمائة ضعف إلا الصوم فإنه لي وأنا أجزي به",
+                "لله تعالى عند كل فطر عتقاء من النار",
+                "الصبر ضياء، والصلاة نور، والقرآن حجة لك أو عليك"
+            ];
+            const idx = new Date().getDate() % hadiths.length;
+            const el = document.getElementById('hadithText');
+            if (el) el.textContent = hadiths[idx];
+        }
+
+        // image of the day
+        function loadImage() {
+            const imgEl = document.getElementById('dayImage');
+            if (imgEl) {
+                imgEl.src = `https://picsum.photos/seed/${new Date().toDateString()}/800/400`;
+            }
+        }
+
+        // history event of today
+
+        // history event of today
+        function loadHistory() {
+            fetch('https://history.muffinlabs.com/date')
+                .then(r => r.json())
+                .then(data => {
+                    if (data && data.data && data.data.Events) {
+                        const events = data.data.Events;
+                        const ev = events[Math.floor(Math.random() * events.length)];
+                        const el = document.getElementById('historyText');
+                        if (el) el.textContent = `${ev.year}: ${ev.text}`;
+                    }
+                })
+                .catch(err => {
+                    const el = document.getElementById('historyText');
+                    if (el) el.textContent = 'تعذر جلب الحدث التاريخي.';
+                });
+        }
+
+        // call daily content loaders
+        loadQuote();
+        loadHistory();
     </script>
 </body>
 </html>
